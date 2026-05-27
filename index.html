@@ -1,0 +1,246 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.wrap{max-width:320px;margin:1.5rem auto;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:20px;overflow:hidden}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 0}
+.app-title{font-size:13px;font-weight:500;color:var(--color-text-secondary)}
+.top-btns{display:flex;gap:6px}
+.icon-btn{width:28px;height:28px;border-radius:50%;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--color-text-secondary);font-size:14px;transition:background .15s}
+.icon-btn:hover{background:var(--color-background-tertiary)}
+.icon-btn.active-btn{background:#E1F5EE;color:#0F6E56;border-color:#5DCAA5}
+.illus-area{padding:10px 20px 4px;display:flex;justify-content:center}
+.illus-area svg{width:220px;height:130px}
+.main-body{padding:0 20px 16px;text-align:center}
+.state-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:4px}
+.countdown{font-size:40px;font-weight:500;color:var(--color-text-primary);letter-spacing:-1px;line-height:1}
+.sub-label{font-size:12px;color:var(--color-text-tertiary);margin-top:4px}
+.ring-wrap{margin:12px auto 0;width:96px;height:5px;background:var(--color-border-tertiary);border-radius:3px;overflow:hidden}
+.ring-fill{height:100%;border-radius:3px;background:#1D9E75;transition:width 1s linear}
+.ctrl-row{display:flex;gap:8px;margin-top:14px;justify-content:center}
+.btn-main{flex:1;max-width:120px;padding:8px 0;border-radius:99px;font-size:13px;font-weight:500;cursor:pointer;border:0.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-primary);transition:background .15s}
+.btn-main:hover{background:var(--color-background-tertiary)}
+.btn-main.primary{background:#1D9E75;color:#E1F5EE;border-color:#1D9E75}
+.btn-main.primary:hover{background:#0F6E56}
+.panel{display:none;padding:0 20px 14px;border-top:0.5px solid var(--color-border-tertiary);margin-top:4px}
+.panel.open{display:block}
+.ptitle{font-size:12px;font-weight:500;color:var(--color-text-secondary);margin:10px 0 6px}
+.tog{position:relative;width:30px;height:17px;flex-shrink:0}
+.tog input{opacity:0;width:0;height:0}
+.tog-s{position:absolute;inset:0;background:var(--color-border-secondary);border-radius:9px;cursor:pointer;transition:background .2s}
+.tog-s:before{content:'';position:absolute;width:11px;height:11px;left:3px;top:3px;background:white;border-radius:50%;transition:transform .2s}
+.tog input:checked+.tog-s{background:#1D9E75}
+.tog input:checked+.tog-s:before{transform:translateX(13px)}
+.srow{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.srow input[type=range]{flex:1}
+.srow span{font-size:11px;color:var(--color-text-secondary);min-width:32px}
+.alert-overlay{display:none;padding:14px 20px;border-top:0.5px solid var(--color-border-warning);background:var(--color-background-warning);text-align:center}
+.alert-overlay.show{display:block}
+.alert-title{font-size:15px;font-weight:500;color:var(--color-text-warning);margin-bottom:2px}
+.alert-msg{font-size:12px;color:var(--color-text-secondary);margin-bottom:10px}
+.btn-dismiss{font-size:12px;padding:6px 20px;border-radius:99px;background:var(--color-background-primary);border:0.5px solid var(--color-border-secondary);cursor:pointer;color:var(--color-text-primary)}
+</style>
+
+<h2 style="position:absolute;left:-9999px">坐姿健康提醒</h2>
+<div class="wrap">
+  <div class="topbar">
+    <span class="app-title">坐姿提醒</span>
+    <div class="top-btns">
+      <div class="icon-btn" id="btnWater" onclick="togglePanel('water')" aria-label="喝水提醒"><i class="ti ti-droplet" aria-hidden="true"></i></div>
+      <div class="icon-btn" id="btnWalk" onclick="togglePanel('walk')" aria-label="散步提醒"><i class="ti ti-walk" aria-hidden="true"></i></div>
+      <div class="icon-btn" id="btnSettings" onclick="togglePanel('settings')" aria-label="设置"><i class="ti ti-adjustments" aria-hidden="true"></i></div>
+    </div>
+  </div>
+
+  <div class="illus-area">
+    <svg viewBox="0 0 220 130" xmlns="http://www.w3.org/2000/svg">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#1D9E75" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+
+      <!-- IDLE: side-view hunch vs straight -->
+      <g id="sc-idle">
+        <line x1="10" y1="122" x2="210" y2="122" stroke="#D3D1C7" stroke-width="1.5" stroke-linecap="round"/>
+        <!-- desk left -->
+        <rect x="2" y="79" width="60" height="4" rx="2" fill="#D3D1C7"/>
+        <!-- screen left -->
+        <rect x="6" y="60" width="22" height="17" rx="2" fill="#B5D4F4" stroke="#85B7EB" stroke-width="0.8"/>
+        <rect x="8" y="62" width="18" height="12" rx="1" fill="#E6F1FB"/>
+        <!-- chair left -->
+        <rect x="8" y="96" width="48" height="6" rx="3" fill="#B4B2A9"/>
+        <line x1="13" y1="102" x2="13" y2="122" stroke="#B4B2A9" stroke-width="3" stroke-linecap="round"/>
+        <line x1="52" y1="102" x2="52" y2="122" stroke="#B4B2A9" stroke-width="3" stroke-linecap="round"/>
+        <!-- hunch torso: curves forward -->
+        <path d="M32 96 Q29 84 23 73 Q18 63 25 54" stroke="#D85A30" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+        <!-- neck craning -->
+        <line x1="25" y1="54" x2="20" y2="44" stroke="#D85A30" stroke-width="4.5" stroke-linecap="round"/>
+        <!-- head -->
+        <circle cx="17" cy="37" r="11" fill="#FAC775"/>
+        <ellipse cx="17" cy="31" rx="7" ry="4" fill="#EF9F27"/>
+        <circle cx="13" cy="37" r="2" fill="#412402"/>
+        <path d="M11 43 Q14 41 17 43" stroke="#412402" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+        <!-- arms on desk -->
+        <line x1="25" y1="68" x2="12" y2="77" stroke="#D85A30" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="25" y1="70" x2="42" y2="75" stroke="#D85A30" stroke-width="3.5" stroke-linecap="round"/>
+        <!-- legs -->
+        <line x1="32" y1="96" x2="29" y2="118" stroke="#888780" stroke-width="4" stroke-linecap="round"/>
+        <line x1="40" y1="96" x2="43" y2="118" stroke="#888780" stroke-width="4" stroke-linecap="round"/>
+        <text x="32" y="129" font-size="9" text-anchor="middle" fill="#993C1D" font-family="sans-serif">驼背前倾</text>
+
+        <!-- arrow -->
+        <path d="M82 62 L100 62" stroke="#1D9E75" stroke-width="1.5" fill="none" stroke-linecap="round" marker-end="url(#ar)"/>
+
+        <!-- desk right -->
+        <rect x="158" y="79" width="60" height="4" rx="2" fill="#D3D1C7"/>
+        <!-- screen right -->
+        <rect x="162" y="60" width="22" height="17" rx="2" fill="#B5D4F4" stroke="#85B7EB" stroke-width="0.8"/>
+        <rect x="164" y="62" width="18" height="12" rx="1" fill="#E6F1FB"/>
+        <!-- chair right -->
+        <rect x="162" y="96" width="48" height="6" rx="3" fill="#B4B2A9"/>
+        <line x1="167" y1="102" x2="167" y2="122" stroke="#B4B2A9" stroke-width="3" stroke-linecap="round"/>
+        <line x1="206" y1="102" x2="206" y2="122" stroke="#B4B2A9" stroke-width="3" stroke-linecap="round"/>
+        <!-- straight spine -->
+        <path d="M188 96 Q189 83 189 70 Q189 61 189 53" stroke="#1D9E75" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+        <!-- neck upright -->
+        <line x1="189" y1="53" x2="189" y2="44" stroke="#1D9E75" stroke-width="4.5" stroke-linecap="round"/>
+        <!-- head -->
+        <circle cx="189" cy="35" r="11" fill="#FAC775"/>
+        <ellipse cx="189" cy="29" rx="7" ry="4" fill="#EF9F27"/>
+        <circle cx="185" cy="35" r="2" fill="#412402"/>
+        <path d="M183 41 Q186 44 189 41" stroke="#412402" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+        <!-- arms relaxed -->
+        <line x1="189" y1="68" x2="174" y2="77" stroke="#1D9E75" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="189" y1="70" x2="204" y2="75" stroke="#1D9E75" stroke-width="3.5" stroke-linecap="round"/>
+        <!-- legs -->
+        <line x1="187" y1="96" x2="184" y2="118" stroke="#888780" stroke-width="4" stroke-linecap="round"/>
+        <line x1="195" y1="96" x2="198" y2="118" stroke="#888780" stroke-width="4" stroke-linecap="round"/>
+        <text x="189" y="129" font-size="9" text-anchor="middle" fill="#0F6E56" font-family="sans-serif">挺拔标准</text>
+      </g>
+
+      <!-- ALERT: hunched with warning badge -->
+      <g id="sc-alert" style="display:none">
+        <line x1="10" y1="122" x2="210" y2="122" stroke="#D3D1C7" stroke-width="1.5" stroke-linecap="round"/>
+        <rect x="68" y="79" width="78" height="4" rx="2" fill="#D3D1C7"/>
+        <rect x="72" y="58" width="24" height="18" rx="2" fill="#B5D4F4" stroke="#85B7EB" stroke-width="0.8"/>
+        <rect x="74" y="60" width="20" height="13" rx="1" fill="#E6F1FB"/>
+        <rect x="82" y="94" width="56" height="6" rx="3" fill="#B4B2A9"/>
+        <line x1="87" y1="100" x2="87" y2="122" stroke="#B4B2A9" stroke-width="3" stroke-linecap="round"/>
+        <line x1="134" y1="100" x2="134" y2="122" stroke="#B4B2A9" stroke-width="3" stroke-linecap="round"/>
+        <path d="M110 94 Q106 80 99 69 Q94 59 100 51" stroke="#D85A30" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <line x1="100" y1="51" x2="94" y2="41" stroke="#D85A30" stroke-width="4.5" stroke-linecap="round"/>
+        <circle cx="91" cy="32" r="11" fill="#FAC775"/>
+        <ellipse cx="91" cy="26" rx="7" ry="4" fill="#EF9F27"/>
+        <circle cx="87" cy="32" r="2" fill="#412402"/>
+        <path d="M85 38 Q88 36 91 38" stroke="#412402" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+        <line x1="100" y1="67" x2="84" y2="75" stroke="#D85A30" stroke-width="4" stroke-linecap="round"/>
+        <line x1="100" y1="69" x2="117" y2="74" stroke="#D85A30" stroke-width="4" stroke-linecap="round"/>
+        <line x1="109" y1="94" x2="106" y2="118" stroke="#888780" stroke-width="4" stroke-linecap="round"/>
+        <line x1="116" y1="94" x2="119" y2="118" stroke="#888780" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="156" cy="36" r="15" fill="#F5C4B3" stroke="#D85A30" stroke-width="1.5"/>
+        <text x="156" y="32" font-size="12" font-weight="bold" text-anchor="middle" fill="#712B13" font-family="sans-serif">!</text>
+        <text x="156" y="46" font-size="8.5" text-anchor="middle" fill="#993C1D" font-family="sans-serif">注意姿势</text>
+        <path d="M118 48 Q138 28 148 36" stroke="#1D9E75" stroke-width="1.5" fill="none" stroke-dasharray="3,2" stroke-linecap="round" marker-end="url(#ar)"/>
+      </g>
+
+      <!-- WATER -->
+      <g id="sc-water" style="display:none">
+        <line x1="10" y1="122" x2="210" y2="122" stroke="#D3D1C7" stroke-width="1.5" stroke-linecap="round"/>
+        <circle cx="100" cy="35" r="13" fill="#FAC775"/>
+        <ellipse cx="100" cy="29" rx="8" ry="4" fill="#EF9F27"/>
+        <circle cx="96" cy="35" r="2" fill="#412402"/>
+        <circle cx="104" cy="35" r="2" fill="#412402"/>
+        <path d="M96 41 Q100 45 104 41" stroke="#412402" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+        <line x1="100" y1="48" x2="100" y2="72" stroke="#888780" stroke-width="5.5" stroke-linecap="round"/>
+        <line x1="100" y1="55" x2="80" y2="65" stroke="#888780" stroke-width="4" stroke-linecap="round"/>
+        <line x1="100" y1="58" x2="120" y2="66" stroke="#888780" stroke-width="4" stroke-linecap="round"/>
+        <line x1="97" y1="72" x2="93" y2="100" stroke="#888780" stroke-width="4" stroke-linecap="round"/>
+        <line x1="103" y1="72" x2="107" y2="100" stroke="#888780" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="93" cy="104" r="5" fill="#888780"/>
+        <circle cx="107" cy="104" r="5" fill="#888780"/>
+        <rect x="122" y="52" width="17" height="24" rx="5" fill="#B5D4F4" stroke="#378ADD" stroke-width="1"/>
+        <rect x="124" y="64" width="13" height="10" rx="2" fill="#378ADD"/>
+        <rect x="139" y="57" width="4" height="4" rx="1" fill="#85B7EB"/>
+        <text x="100" y="118" font-size="9" text-anchor="middle" fill="#185FA5" font-family="sans-serif">该补水啦</text>
+      </g>
+
+      <!-- WALK -->
+      <g id="sc-walk" style="display:none">
+        <line x1="10" y1="122" x2="210" y2="122" stroke="#9FE1CB" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="100" cy="28" r="13" fill="#FAC775"/>
+        <ellipse cx="100" cy="22" rx="8" ry="4" fill="#EF9F27"/>
+        <circle cx="96" cy="28" r="2" fill="#412402"/>
+        <circle cx="104" cy="28" r="2" fill="#412402"/>
+        <path d="M96 34 Q100 38 104 34" stroke="#412402" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+        <path d="M100 41 Q100 56 102 68" stroke="#1D9E75" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+        <line x1="101" y1="50" x2="80" y2="60" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"/>
+        <line x1="101" y1="53" x2="120" y2="46" stroke="#1D9E75" stroke-width="4" stroke-linecap="round"/>
+        <path d="M99 68 Q88 86 80 104" stroke="#888780" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path d="M103 68 Q114 84 122 98" stroke="#888780" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <circle cx="80" cy="108" r="5" fill="#888780"/>
+        <circle cx="122" cy="102" r="5" fill="#888780"/>
+        <text x="100" y="118" font-size="9" text-anchor="middle" fill="#085041" font-family="sans-serif">起来走走</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="main-body">
+    <div class="state-label" id="stateLabel">专注工作，保持好姿势</div>
+    <div class="countdown" id="countdown">20:00</div>
+    <div class="sub-label" id="subLabel">距离坐姿检查</div>
+    <div class="ring-wrap"><div class="ring-fill" id="ringFill" style="width:0%"></div></div>
+    <div class="ctrl-row">
+      <button class="btn-main primary" id="btnMain" onclick="toggleMain()">开始</button>
+      <button class="btn-main" onclick="resetMain()">重置</button>
+    </div>
+  </div>
+
+  <div class="alert-overlay" id="alertOverlay">
+    <div class="alert-title" id="alertTitle">该端正坐姿了</div>
+    <div class="alert-msg" id="alertMsg">头往后收，下巴微收，脊背挺直，像右边那位同学</div>
+    <button class="btn-dismiss" onclick="dismissAlert()">好的，已调整</button>
+  </div>
+
+  <div class="panel" id="panel-settings">
+    <div class="ptitle">坐姿提醒间隔</div>
+    <div class="srow">
+      <input type="range" min="5" max="60" step="5" value="20" id="sl-neck" oninput="upd('neck')">
+      <span id="sv-neck">20 分钟</span>
+    </div>
+  </div>
+  <div class="panel" id="panel-water">
+    <div class="ptitle">喝水提醒</div>
+    <div class="srow" style="margin-bottom:4px">
+      <span style="font-size:12px;color:var(--color-text-primary);flex:1">启用</span>
+      <label class="tog"><input type="checkbox" id="tog-water" checked><span class="tog-s"></span></label>
+    </div>
+    <div class="srow">
+      <input type="range" min="10" max="60" step="5" value="30" id="sl-water" oninput="upd('water')">
+      <span id="sv-water">30 分钟</span>
+    </div>
+  </div>
+  <div class="panel" id="panel-walk">
+    <div class="ptitle">散步提醒</div>
+    <div class="srow" style="margin-bottom:4px">
+      <span style="font-size:12px;color:var(--color-text-primary);flex:1">启用</span>
+      <label class="tog"><input type="checkbox" id="tog-walk" checked><span class="tog-s"></span></label>
+    </div>
+    <div class="srow">
+      <input type="range" min="10" max="120" step="10" value="60" id="sl-walk" oninput="upd('walk')">
+      <span id="sv-walk">60 分钟</span>
+    </div>
+  </div>
+</div>
+
+<script>
+const AL={neck:{scene:'alert',title:'该端正坐姿了',msg:'头往后收，下巴微收，脊背挺直～'},water:{scene:'sc-water',title:'该喝水了',msg:'起身倒一杯温水，顺便眺望一下远处'},walk:{scene:'sc-walk',title:'起来走走吧',msg:'离开座位活动 2 分钟，抖抖腿拉伸一下'}};
+const S={running:false,elapsed:0,total:20*60,tick:null,timers:{},cur:null};
+const $=id=>document.getElementById(id);
+const fmt=s=>{const m=Math.floor(s/60),ss=s%60;return m+':'+String(ss).padStart(2,'0')};
+function upd(t){const v=parseInt($('sl-'+t).value);$('sv-'+t).textContent=v+' 分钟';if(t==='neck'){S.total=v*60;if(!S.running){S.elapsed=0;$('countdown').textContent=fmt(S.total);$('ringFill').style.width='0%'}}}
+function toggleMain(){if(S.running){S.running=false;clearInterval(S.tick);$('btnMain').textContent='继续';$('btnMain').className='btn-main'}else{S.running=true;startOthers();S.tick=setInterval(tick,1000);$('btnMain').textContent='暂停';$('btnMain').className='btn-main primary';$('stateLabel').textContent='专注工作，保持好姿势';showSc('sc-idle')}}
+function resetMain(){S.running=false;clearInterval(S.tick);S.elapsed=0;S.total=parseInt($('sl-neck').value)*60;$('countdown').textContent=fmt(S.total);$('ringFill').style.width='0%';$('btnMain').textContent='开始';$('btnMain').className='btn-main primary';$('stateLabel').textContent='专注工作，保持好姿势';$('subLabel').textContent='距离坐姿检查';dismissAlert();showSc('sc-idle');Object.values(S.timers).forEach(clearTimeout)}
+function tick(){S.elapsed++;const rem=Math.max(0,S.total-S.elapsed);$('countdown').textContent=fmt(rem);$('ringFill').style.width=Math.min(Math.round(S.elapsed/S.total*100),100)+'%';if(rem<=0)trigger('neck')}
+function startOthers(){['water','walk'].forEach(t=>{clearTimeout(S.timers[t]);const el=$('tog-'+t);if(!el||!el.checked)return;const sec=parseInt($('sl-'+t).value)*60;S.timers[t]=setTimeout(()=>trigger(t),sec*1000)})}
+function trigger(t){clearInterval(S.tick);S.running=false;S.cur=t;const a=AL[t];showSc(t==='neck'?'sc-alert':(t==='water'?'sc-water':'sc-walk'));$('alertTitle').textContent=a.title;$('alertMsg').textContent=a.msg;$('alertOverlay').classList.add('show');$('btnMain').textContent='继续';$('btnMain').className='btn-main';$('stateLabel').textContent='提醒时间到'}
+function dismissAlert(){$('alertOverlay').classList.remove('show');showSc('sc-idle');if(S.cur==='neck'){S.elapsed=0;$('ringFill').style.width='0%';$('stateLabel').textContent='专注工作，保持好姿势';$('countdown').textContent=fmt(S.total)}else if(S.cur)startOthers();S.cur=null}
+function showSc(n){['sc-idle','sc-alert','sc-water','sc-walk'].forEach(x=>{$(x).style.display=x===n?'block':'none'})}
+function togglePanel(n){const pid='panel-'+n,bid='btn'+n[0].toUpperCase()+n.slice(1);document.querySelectorAll('.panel').forEach(p=>{if(p.id!==pid)p.classList.remove('open')});document.querySelectorAll('.icon-btn').forEach(b=>{if(b.id!==bid)b.classList.remove('active-btn')});$(pid).classList.toggle('open');$(bid).classList.toggle('active-btn')}
+$('countdown').textContent=fmt(S.total);
+</script>
